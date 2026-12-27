@@ -1,0 +1,7 @@
+Net revenue = SUM(Sales[Net])
+
+Discount value = SUM(Sales[Discounts])
+
+Refund value = SUM(Sales[Refunds])
+
+Unfilled rate = DIVIDE(SUM(Sales[Unfilled]), SUM(Sales[Demand]))

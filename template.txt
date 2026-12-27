@@ -1,0 +1,28 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>TITLE_HERE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#12374a;font:16px/1.5 Segoe UI,Arial}header{background:#103448;color:white;padding:28px 6%}h1{font-size:clamp(26px,4vw,44px);margin:5px 0 12px}small{color:#9fe1ce;letter-spacing:2px}main{margin:24px 6%}label{display:inline-block;margin:6px 18px 0 0}select,button{font:inherit;padding:6px 12px;border:1px solid #8eb7bd;background:white;color:#103448;border-radius:5px;cursor:pointer}button{background:#ffda94;border:none}#cards,.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:14px}article,section{background:white;padding:18px;border-radius:8px}strong{display:block;font-size:clamp(18px,1.7vw,28px);color:#007367}h2{font-size:18px;margin:0 0 15px}.plots{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));margin-top:22px}.row{display:grid;grid-template-columns:105px 1fr 130px;align-items:center;font-size:14px;margin:9px 0}.row span:last-child{text-align:right}i{display:block;height:13px;background:#008879;border-radius:2px}section+section i{background:#376493}p{max-width:950px}#tip{border-left:4px solid #d68836;padding-left:14px} @media(max-width:520px){.row{grid-template-columns:87px 1fr 110px;font-size:12px}}
+</style><header><small>ANALYTICS PORTFOLIO &nbsp; / &nbsp; SYNTHETIC DATA</small><h1>TITLE_HERE</h1><div id="filters"></div></header><main><div id="cards"></div><div class="plots"><section id="trend"></section><section id="groups"></section></div><p id="definition"></p><p id="tip"></p></main>
+<script>
+const d=DATA_HERE;
+const el=id=>document.getElementById(id), unique=(rows,j)=>[...new Set(rows.map(r=>r[j]))].sort();
+function result(rows,m){
+ let sum=j=>rows.reduce((v,r)=>v+r[j+3],0);
+ return m[2]<0?sum(m[1]):sum(m[2])?sum(m[1])/sum(m[2]):null
+}
+const format=(v,u)=>v===null?'N/A':(u==='INR'?'₹':'')+(u==='%'?100*v:v).toLocaleString('en-IN',{maximumFractionDigits:2})+(u==='%'?'%':'');
+const axes=['Month',d.segment,d.other];
+el('filters').innerHTML=[...axes,'Metric'].map((n,i)=>'<label>'+n+'<br><select id="f'+i+'" onchange="draw()">'+(i===3?d.metrics.map(m=>m[0]):['All',...unique(d.rows,i)]).map(v=>'<option>'+v+'</option>').join('')+'</select></label>').join('')+'<button onclick="resetAll()">Reset</button>';
+function resetAll(){for(let i=0;i<4;i++)el('f'+i).selectedIndex=0;draw()}
+function draw(){
+ let rows=d.rows.filter(r=>axes.every((_,i)=>el('f'+i).selectedIndex===0||el('f'+i).value===r[i])),m=d.metrics[el('f3').selectedIndex];
+ el('cards').innerHTML=d.metrics.map(t=>'<article>'+t[0]+'<strong>'+format(result(rows,t),t[3])+'</strong></article>').join('');
+ function bars(i){
+ let vals=unique(rows,i).map(k=>[k,result(rows.filter(r=>r[i]===k),m)]);if(i)vals.sort((a,b)=>b[1]-a[1]);
+ let max=Math.max(...vals.map(v=>v[1]),0.00001);
+ return '<h2>'+m[0]+' by '+axes[i].toLowerCase()+'</h2>'+vals.map(([k,v])=>'<div class=row><span>'+k+'</span><i style="width:'+100*v/max+'%"></i><span>'+format(v,m[3])+'</span></div>').join('')
+ }
+ el('trend').innerHTML=bars(0);el('groups').innerHTML=bars(el('f1').selectedIndex===0?1:2);
+ el('definition').textContent=m[0]+' = total '+d.fields[m[1]]+(m[2]<0?'':' / total '+d.fields[m[2]])+' across '+rows.length.toLocaleString()+' selected records.';
+ el('tip').textContent=d.decision
+}draw()
+</script></html>
